@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<title>Antarctic Digital Database Vector Dataset Explorer</title>
+<head>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""/>
+    
+    <!-- Make sure you put this AFTER Leaflet's CSS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""></script>
+
+
+    <script src="https://unpkg.com/proj4leaflet@1.0.2/lib/proj4-compressed.js" integrity="sha384-R7x++v2MKcATI+D1/GJsn636xbHca492Sdpm8BD36lj5vdWB9+OUBpM1oKkrzqv9" crossorigin="anonymous"></script>
+    <script src="https://unpkg.com/proj4leaflet@1.0.2/src/proj4leaflet.js" integrity="sha384-aDnBHDK9AhLbrYhThBxEVMriFbix8Sz2059IlD3HbZhz7+WNmz+pSkOcI7MY72cE" crossorigin="anonymous"></script>
+
+    <script src="https://unpkg.com/leaflet-polar-graticule@0.1.2/L.Graticule.min.js" integrity="sha384-ZnsQFe3F+Xr0kzjaMGtAPO+41YGRanGndF7uefFEA/N87dUB4kHhq+xv7GHnWbh/" crossorigin="anonymous"></script>
+    <script src="data/add_coastline_medium_res_line_v7_11_0.js"></script>
+    <script src="data/add_lakes_medium_res_polygon_v7_10_1.js"></script>
+    <script src="data/add_streams_v7_3_1.js"></script>
+    <script src="data/add_rock_outcrop_medium_res_polygon_v7_10_0.js"></script>
+    
+</head>
+<style>
+    /* #map { height: 1000px; } */
+    body {
+      margin: 0;
+      padding: 0;
+    }
+    /* make map fill whole page */
+    html, body, #map {
+      height: 100%;
+      width: 100vw;
+    }
+
+    .leaflet-container {
+        background: #fff;
+        outline: 0;
+    }
+</style>
+
+<body>
+ <div id="map"></div>
+
+<script type="text/javascript">
+
+    const proj = 'EPSG:3031';
+    const proj4= '+proj=stere +lat_0=-90 +lat_ts=-71 +lon_0=0 +k=1 +x_0=0 +y_0=0 +ellps=WGS84 +datum=WGS84 +units=m +no_defs';
+    
+    let crs= new L.Proj.CRS(proj, proj4, {
+    resolutions: [8192, 4096, 2048, 1024, 512, 256], 
+    origin: [-4194304, 4194304],
+    bounds: L.bounds ([-4194304, -4194304], [4194304, 4194304])
+    }) ;
+
+    var map = L.map('map', {
+      center: [-90, 0],
+      crs: crs,
+      zoom: 1
+    });
+
+
+    L.geoJSON(json_add_coastline_medium_res_line_v7_11_0, {style: {"color": "#000000", "weight": 2},
+    "attribution": "<a href='https://data.bas.ac.uk/items/e74543c0-4c4e-4b41-aa33-5bb2f67df389/'>Antarctic Digital Database</a>"},
+        
+    ).addTo(map);
+    var lakes = L.geoJSON(json_add_lakes_medium_res_polygon_v7_10_1, {style: {"color": "#0000ff", "weight": 2}});
+    var streams = L.geoJSON(json_add_streams_v7_3_1, {style: {"color": "#0000ff", "weight": 2}});
+    var rock = L.geoJSON(json_add_rock_outcrop_medium_res_polygon_v7_10_0, {style: {"color": "#555555", "weight": 2}});
+
+    L.control.layers({},{
+        "Lakes": lakes,
+        "Streams": streams,
+        "Rock Outcrop": rock,
+    }, {
+        "position": "topleft",
+        "collapsed": false,
+    }).addTo(map);
+    
+
+    map.invalidateSize();
+
+</script>
+
+</body>
